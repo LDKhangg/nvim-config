@@ -5,6 +5,9 @@ local set = keymap.set
 
 set("i", "jk", "<ESC>", { desc = "Exit insert mode with jk" })
 
+set("x", "<A-j>", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+set("x", "<A-k>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+
 set("n", "<leader>nh", ":nohl<CR>", { desc = "Clear search highlights" })
 
 -- increment/decrement numbers
