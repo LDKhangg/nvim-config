@@ -7,6 +7,7 @@ return {
     conform.setup({
       formatters_by_ft = {
         go = { "goimports", "gofumpt" },
+        rust = { "rustfmt" },
         javascript = { "prettier" },
         typescript = { "prettier" },
         javascriptreact = { "prettier" },
@@ -22,14 +23,11 @@ return {
         lua = { "stylua" },
         python = { "isort", "black" },
       },
-      format_on_save = {
-        lsp_fallback = true,
-        async = true, -- không block UI mỗi lần save (cũ async=false đứng hình tới 3s)
+
+      format_after_save = {
+        lsp_format = "fallback",
         timeout_ms = 3000,
       },
     })
-
-    -- NOTE: format tay bằng <leader>fm (lua/config/keymap.lua, hỗ trợ cả visual),
-    -- không map <leader>mp trùng chức năng ở đây.
   end,
 }

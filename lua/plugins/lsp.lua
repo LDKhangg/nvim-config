@@ -1,3 +1,5 @@
+
+
 return {
   {
     "neovim/nvim-lspconfig",
@@ -62,7 +64,33 @@ return {
         },
       })
 
-      vim.lsp.enable({ "gopls", "lua_ls", "pyright", "ts_ls" })
+      -- Rust Analyzer + Clippy
+      -- Dùng rust-analyzer từ rustup, không cài trùng qua Mason
+      vim.lsp.config("rust_analyzer", {
+        cmd = { "rust-analyzer" },
+        settings = {
+          ["rust-analyzer"] = {
+            check = {
+              command = "clippy",
+            },
+            cargo = {
+              allTargets = true,
+            },
+            procMacro = {
+              enable = true,
+            },
+          },
+        },
+      })
+
+      vim.lsp.enable({
+        "gopls",
+        "lua_ls",
+        "pyright",
+        "ts_ls",
+        "rust_analyzer",
+      })
     end,
   },
 }
+
