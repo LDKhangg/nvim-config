@@ -25,11 +25,10 @@ return {
     end,
     keys = {
       { "<leader>tt", function() require("neotest").run.run() end, desc = "Test nearest" },
-      { "<leader>tF", function() require("neotest").run.run(vim.fn.expand("%")) end, desc = "Test file" },
+      { "<leader>tf", function() require("neotest").run.run(vim.fn.expand("%")) end, desc = "Test file" },
       { "<leader>ts", function() require("neotest").summary.toggle() end, desc = "Test summary" },
-      { "<leader>tO", function() require("neotest").output.open({ enter = true }) end, desc = "Test output" },
+      { "<leader>to", function() require("neotest").output.open({ enter = true }) end, desc = "Test output" },
       { "<leader>tl", function() require("neotest").run.run_last() end, desc = "Test re-run last" },
-      { "<leader>td", function() require("neotest").run.run({ strategy = "dap" }) end, desc = "Debug nearest test" },
       { "<leader>tw", function() require("neotest").watch.toggle(vim.fn.expand("%")) end, desc = "Test watch file" },
     },
   },

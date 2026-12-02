@@ -24,7 +24,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts)
 
     opts.desc = "Rename symbol"
-    keymap.set("n", "<leader>ln", vim.lsp.buf.rename, opts)
+    keymap.set("n", "<leader>cr", vim.lsp.buf.rename, opts)
 
     opts.desc = "Buffer diagnostics"
     keymap.set("n", "<leader>xb", "<cmd>Telescope diagnostics bufnr=0<CR>", opts)
@@ -32,22 +32,28 @@ vim.api.nvim_create_autocmd("LspAttach", {
     opts.desc = "Line diagnostics"
     keymap.set("n", "<leader>xx", vim.diagnostic.open_float, opts)
 
+    opts.desc = "Workspace diagnostics"
+    keymap.set("n", "<leader>xw", "<cmd>Telescope diagnostics<CR>", opts)
+
+    opts.desc = "Prev diagnostic"
     keymap.set("n", "[d", function()
       vim.diagnostic.jump({ count = -1, float = true })
     end, opts)
 
+    opts.desc = "Next diagnostic"
     keymap.set("n", "]d", function()
       vim.diagnostic.jump({ count = 1, float = true })
     end, opts)
 
+    opts.desc = "Hover docs"
     keymap.set("n", "K", vim.lsp.buf.hover, opts)
 
-    -- inlay hints tắt mặc định (khó chịu) — bật tay bằng <leader>th khi cần
+    -- inlay hints tắt mặc định (khó chịu) — bật tay bằng <leader>lh khi cần
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if client and client:supports_method("textDocument/inlayHint") then
       vim.lsp.inlay_hint.enable(false, { bufnr = ev.buf })
     end
-    keymap.set("n", "<leader>th", function()
+    keymap.set("n", "<leader>lh", function()
       vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 }), { bufnr = 0 })
     end, { buffer = ev.buf, silent = true, desc = "Toggle inlay hints" })
     if client and client:supports_method("textDocument/codeLens") then
@@ -81,13 +87,22 @@ vim.api.nvim_create_autocmd("LspAttach", {
 local severity = vim.diagnostic.severity
 
 vim.diagnostic.config({
-  -- hiện lỗi inline cuối dòng luôn (không cần đợi cursor tới)
   virtual_text = {
     prefix = "■ ",
     spacing = 2,
     source = false,
     severity = { min = severity.WARN },
+    format = function(diagnostic)
+      local message = diagnostic.message
+
+      message = message:gsub("%s+for further information visit%s+https?://%S+.*", "")
+
+      message = message:match("^[^\r\n]+") or message
+
+      return message
+    end,
   },
+
   underline = true,
   update_in_insert = false,
   severity_sort = true,
@@ -98,13 +113,10 @@ vim.diagnostic.config({
   },
   signs = {
     text = {
-      [severity.ERROR] = " ",
-      [severity.WARN] = " ",
-      [severity.HINT] = "󰠠 ",
-      [severity.INFO] = " ",
+      [severity.ERROR] = "󰅚 ",
+      [severity.WARN] = "󰀪 ",
+      [severity.HINT] = "󰌶 ",
+      [severity.INFO] = "󰋽 ",
     },
   },
 })
-
--- NOTE: màu nền chữ lỗi inline nằm trong lua/plugins/colorscheme.lua (apply_diag)
--- vì colorscheme load sau và ghi đè highlight nếu để ở đây

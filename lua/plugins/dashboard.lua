@@ -22,7 +22,7 @@ return{
     -- Menu buttons
     dashboard.section.buttons.val = {
       dashboard.button("e", "  New file", "<cmd>ene<CR>"),
-      dashboard.button("SPC ee", "  Toggle file explorer", "<cmd>Neotree toggle<CR>"),
+      dashboard.button("SPC e", "  Toggle file explorer", "<cmd>Neotree toggle<CR>"),
       dashboard.button("SPC ff", "󰱼  Find file", "<cmd>Telescope find_files<CR>"),
       dashboard.button("SPC fg", "󰈞  Find text", "<cmd>Telescope live_grep<CR>"),
       dashboard.button("SPC fr", "  Recent files", "<cmd>Telescope oldfiles<CR>"),

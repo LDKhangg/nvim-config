@@ -41,7 +41,7 @@ opt.numberwidth = 2 -- cột số chỉ chừa tối thiểu 2 ký tự (mặc �
 opt.backspace = "indent,eol,start" -- allow backspace on indent, end of line or insert mode start position
 
 -- clipboard
-opt.clipboard = "unnamedplus" -- sync với X11 clipboard (xclip)
+opt.clipboard = "unnamedplus" -- sync với clipboard hệ thống (Wayland: wl-clipboard)
 
 -- split windows
 opt.splitright = true -- split vertical window to the right

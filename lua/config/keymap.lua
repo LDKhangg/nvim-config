@@ -5,14 +5,28 @@ local set = keymap.set
 
 set("i", "jk", "<ESC>", { desc = "Exit insert mode with jk" })
 
-set("x", "<A-j>", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
-set("x", "<A-k>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+-- J/K thay Alt+j/k: tmux bind -n M-j/M-k nuốt phím Alt trước khi tới nvim.
+-- Đánh đổi: mất J (nối dòng) và K (keywordprg) trong visual mode.
+set("x", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down", silent = true })
+set("x", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up", silent = true })
 
-set("n", "<leader>nh", ":nohl<CR>", { desc = "Clear search highlights" })
+-- Esc ở normal mode xóa highlight search (thay <leader>nh)
+set("n", "<Esc>", "<cmd>nohlsearch<CR><Esc>", { desc = "Clear search highlights" })
 
--- increment/decrement numbers
-set("n", "<leader>+", "<C-a>", { desc = "Increment number" }) -- increment
-set("n", "<leader>-", "<C-x>", { desc = "Decrement number" }) -- decrement
+-- Xóa KHÔNG ghi clipboard: d/dd/D/x/X/c/C/s chỉ xóa (black hole register "_),
+-- nên p luôn dán đúng thứ vừa copy (y trong nvim, hoặc copy từ web/app khác).
+-- Muốn cut thật (xóa + giữ để dán) thì dùng M: Mw, MM (cả dòng), visual M.
+-- Đánh đổi: mất motion M (nhảy giữa màn hình) — ít dùng.
+set({ "n", "x" }, "d", '"_d', { desc = "Delete (no yank)" })
+set("n", "D", '"_D', { desc = "Delete to EOL (no yank)" })
+set({ "n", "x" }, "x", '"_x', { desc = "Delete char (no yank)" })
+set("n", "X", '"_X', { desc = "Delete char before (no yank)" })
+set({ "n", "x" }, "c", '"_c', { desc = "Change (no yank)" })
+set("n", "C", '"_C', { desc = "Change to EOL (no yank)" })
+set("n", "s", '"_s', { desc = "Substitute char (no yank)" })
+-- visual p (dán đè không mất clipboard) nằm trong lua/plugins/yanky.lua
+set({ "n", "x" }, "M", "d", { desc = "Cut (delete + yank)" })
+set("n", "MM", "dd", { desc = "Cut line" })
 
 -- window management
 set("n", "<leader>sv", "<C-w>v", { desc = "Split window vertically" }) -- split window vertically
@@ -20,10 +34,6 @@ set("n", "<leader>sh", "<C-w>s", { desc = "Split window horizontally" }) -- spli
 set("n", "<leader>se", "<C-w>=", { desc = "Make splits equal size" }) -- make split windows equal width & height
 set("n", "<leader>sx", "<cmd>close<CR>", { desc = "Close current split" }) -- close current split window
 
-set("n", "<leader>to", "<cmd>tabclose<CR>", { desc = "Close current tab" }) -- close current tab
-set("n", "<leader>tn", "<cmd>tabn<CR>", { desc = "Go to next tab" }) -- go to next tab
-set("n", "<leader>tp", "<cmd>tabp<CR>", { desc = "Go to previous tab" }) -- go to previous tab
-set("n", "<leader>tf", "<cmd>tabnew %<CR>", { desc = "Open current buffer in new tab" }) -- move current buffer to new tab
 
 set("n", "<leader>e", ":Neotree toggle<CR>", { desc = "Toggle file explorer" })
 -- NOTE: phím Telescope (ff/fa/fg/fr/fc) nằm gọn trong lua/plugins/telescope.lua,
@@ -32,17 +42,14 @@ set("n", "<leader>e", ":Neotree toggle<CR>", { desc = "Toggle file explorer" })
 -- barbar
 set("n", "<Tab>", "<Cmd>BufferNext<CR>", { desc = "Next buffer" })
 set("n", "<S-Tab>", "<Cmd>BufferPrevious<CR>", { desc = "Previous buffer" })
-set("n", "<A-,>", "<Cmd>BufferPrevious<CR>", { desc = "Previous buffer" })
-set("n", "<A-.>", "<Cmd>BufferNext<CR>", { desc = "Next buffer" })
 set("n", "<A-<>", "<Cmd>BufferMovePrevious<CR>", { desc = "Move buffer left" })
 set("n", "<A->>", "<Cmd>BufferMoveNext<CR>", { desc = "Move buffer right" })
 set("n", "<A-p>", "<Cmd>BufferPin<CR>", { desc = "Pin buffer" })
 set("n", "<A-c>", "<Cmd>BufferClose<CR>", { desc = "Close buffer" })
 set("n", "<C-p>", "<Cmd>BufferPick<CR>", { desc = "Pick buffer" })
 
-set("n", "<leader>x", "<Cmd>BufferClose<CR>", { desc = "Close buffer" })
-set("n", "<leader>bn", "<Cmd>BufferNext<CR>", { desc = "Next buffer" })
-set("n", "<leader>bp", "<Cmd>BufferPrevious<CR>", { desc = "Previous buffer" })
+-- close buffer: <leader>bd (<leader>x thuộc nhóm diagnostics, để chung bị đè)
+set("n", "<leader>bd", "<Cmd>BufferClose<CR>", { desc = "Close buffer" })
 set("n", "<leader>bm", "<Cmd>BufferMoveNext<CR>", { desc = "Move buffer right" })
 set("n", "<leader>bM", "<Cmd>BufferMovePrevious<CR>", { desc = "Move buffer left" })
 set("n", "<leader>bc", "<Cmd>BufferCloseAllButCurrentOrPinned<CR>", { desc = "Close all but current/pinned" })
@@ -139,6 +146,12 @@ end, { desc = "Step into" })
 set("n", "<leader>dO", function()
   require("dap").step_out()
 end, { desc = "Step out" })
+set("n", "<leader>dB", function()
+  require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: "))
+end, { desc = "Conditional breakpoint" })
+set("n", "<leader>dq", function()
+  require("dap").terminate()
+end, { desc = "Terminate debug" })
 set("n", "<leader>du", function()
     require("dapui").toggle()
   end, { desc = "Toggle DAP UI" })

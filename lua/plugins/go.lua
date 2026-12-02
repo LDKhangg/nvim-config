@@ -22,19 +22,20 @@ return {
         luasnip = false,
       })
 
-      -- keymap Go-specific (buffer go): fill struct, impl iface, add tag, test
+      -- keymap Go-specific (buffer go): nhóm <leader>C (tránh đè nhóm git <leader>g)
       vim.api.nvim_create_autocmd("FileType", {
         pattern = "go",
         callback = function(ev)
           local map = function(lhs, rhs, desc)
             vim.keymap.set("n", lhs, rhs, { buffer = ev.buf, silent = true, desc = desc })
           end
-          map("<leader>gf", "<cmd>GoFillStruct<CR>", "Go fill struct")
-          map("<leader>gi", "<cmd>GoImpl ", "Go impl interface")
-          map("<leader>ga", "<cmd>GoAddTag<CR>", "Go add tags")
-          map("<leader>gr", "<cmd>GoRmTag<CR>", "Go remove tags")
-          map("<leader>gt", "<cmd>GoTest -tags=exercise -v -count=1 -run .<CR>", "Go test package")
-          map("<leader>gc", "<cmd>GoCoverage<CR>", "Go coverage")
+          map("<leader>Cf", "<cmd>GoFillStruct<CR>", "Go fill struct")
+          -- ":" không phải <cmd>: để gõ tiếp tên interface rồi Enter (<cmd> bắt buộc có <CR>)
+          map("<leader>Ci", ":GoImpl ", "Go impl interface")
+          map("<leader>Ca", "<cmd>GoAddTag<CR>", "Go add tags")
+          map("<leader>Cr", "<cmd>GoRmTag<CR>", "Go remove tags")
+          map("<leader>Ct", "<cmd>GoTest -tags=exercise -v -count=1 -run .<CR>", "Go test package")
+          map("<leader>Cc", "<cmd>GoCoverage<CR>", "Go coverage")
         end,
       })
     end,
