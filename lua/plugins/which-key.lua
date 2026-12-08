@@ -18,6 +18,7 @@ return {
       { "<leader>g", group = "git" },
       { "<leader>l", group = "lsp" },
       { "<leader>m", group = "markdown/mindmap" },
+      { "<leader>n", group = "notifications" },
       { "<leader>o", group = "terminal" },
       { "<leader>r", group = "run/reload" },
       { "<leader>s", group = "split" },

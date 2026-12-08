@@ -108,16 +108,7 @@ set("n", "<leader>rr", function()
 end, { desc = "Reload files + restart LSP (after Agent)" })
 set("n", "<leader>lr", restart_buffer_lsp, { desc = "Restart LSP" })
 
--- terminal (toggleterm)
-set("n", "<leader>ot", "<cmd>ToggleTerm<CR>", { desc = "Toggle terminal" })
-set("n", "<leader>ov", "<cmd>ToggleTerm direction=vertical<CR>", { desc = "Terminal vertical" })
-set("n", "<leader>of", "<cmd>ToggleTerm direction=float<CR>", { desc = "Terminal float" })
-
--- thoát + đóng terminal nhanh (jk trong terminal mode)
-set("t", "jk", function()
-  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-\\><C-n>", true, false, true), "n", false)
-  vim.cmd("ToggleTerm")
-end, { desc = "Exit and close terminal" })
+-- terminal: <leader>ot/ov/of và jk (ẩn terminal) nằm trong lua/plugins/snacks.lua
 -- điều hướng cửa sổ khi đang trong terminal mode
 set("t", "<C-h>", "<Cmd>wincmd h<CR>", { desc = "Window left" })
 set("t", "<C-j>", "<Cmd>wincmd j<CR>", { desc = "Window down" })

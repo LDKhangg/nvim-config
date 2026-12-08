@@ -3,7 +3,8 @@ return {
   version = "*",
   dependencies = {
     "MunifTanjim/nui.nvim",
-    "rcarriga/nvim-notify",
+    -- notifications go to snacks.notifier (lua/plugins/snacks.lua); noice
+    -- prefers the snacks backend when it is enabled
   },
   opts = {
     lsp = {
