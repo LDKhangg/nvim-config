@@ -10,8 +10,8 @@ set("i", "jk", "<ESC>", { desc = "Exit insert mode with jk" })
 set("x", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down", silent = true })
 set("x", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up", silent = true })
 
--- Esc ở normal mode xóa highlight search (thay <leader>nh)
-set("n", "<Esc>", "<cmd>nohlsearch<CR><Esc>", { desc = "Clear search highlights" })
+-- Esc ở normal mode xóa highlight search (thay <leader>nh) + xoá multicursor:
+-- mapping nằm trong lua/config/multicursor.lua
 
 -- Xóa KHÔNG ghi clipboard: d/dd/D/x/X/c/C/s chỉ xóa (black hole register "_),
 -- nên p luôn dán đúng thứ vừa copy (y trong nvim, hoặc copy từ web/app khác).
@@ -35,7 +35,7 @@ set("n", "<leader>se", "<C-w>=", { desc = "Make splits equal size" }) -- make sp
 set("n", "<leader>sx", "<cmd>close<CR>", { desc = "Close current split" }) -- close current split window
 
 
-set("n", "<leader>e", ":Neotree toggle<CR>", { desc = "Toggle file explorer" })
+set("n", "<leader>e", function() Snacks.explorer() end, { desc = "Toggle file explorer" })
 -- NOTE: phím Telescope (ff/fa/fg/fr/fc) nằm gọn trong lua/plugins/telescope.lua,
 -- không map ở đây để tránh đè nhau.
 
@@ -66,7 +66,28 @@ end
 set("n", "<leader>b0", "<Cmd>BufferLast<CR>", { desc = "Last buffer" })
 
 set("n", "<leader>w", ":w<CR>", { desc = "Save file" })
-set("n", "<leader>q", ":q<CR>", { desc = "Quit" })
+-- <leader>q đóng buffer (tab barbar), KHÔNG bao giờ thoát nvim (thoát bằng :qa).
+-- - Đang ở cửa sổ phụ (explorer, terminal, help, quickfix...): đóng cửa sổ đó.
+-- - Đang ở file: BufferClose; hết file thì mở dashboard thay vì để [No Name].
+local function close_buffer()
+  if vim.bo.filetype == "snacks_dashboard" then
+    return -- đã hết file, giữ dashboard
+  end
+  if vim.bo.buftype ~= "" then
+    if #vim.api.nvim_list_wins() > 1 then
+      vim.cmd("close")
+    end
+    return
+  end
+  vim.cmd("BufferClose")
+  local has_file = vim.iter(vim.api.nvim_list_bufs()):any(function(b)
+    return vim.bo[b].buflisted and vim.bo[b].buftype == "" and vim.api.nvim_buf_get_name(b) ~= ""
+  end)
+  if not has_file and vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) == "" then
+    Snacks.dashboard()
+  end
+end
+set("n", "<leader>q", close_buffer, { desc = "Close buffer (never quits)" })
 -- NOTE: C-h/j/k/l (normal mode) do vim-tmux-navigator giữ
 -- (xem lua/plugins/nvim-tmux-navigator.lua), không map :wincmd ở đây.
 set({ "n", "v" }, "<leader>fm", function()
@@ -82,8 +103,11 @@ local function restart_buffer_lsp()
   local bufnr = vim.api.nvim_get_current_buf()
   local clients = vim.lsp.get_clients({ bufnr = bufnr })
   if #clients == 0 then
-    vim.notify("No LSP client attached", vim.log.levels.WARN)
-    return
+    vim.notify("No LSP client attached, thử gắn lại", vim.log.levels.WARN)
+    if vim.api.nvim_buf_get_name(bufnr) ~= "" and not vim.bo[bufnr].modified then
+      vim.cmd("edit")
+    end
+    return false
   end
   -- Xóa diagnostic đang hiển thị ngay (Neovim không tự xóa khi client stop).
   vim.diagnostic.reset(nil, bufnr)
@@ -99,12 +123,14 @@ local function restart_buffer_lsp()
       end)
     end
   end, 500)
+  return true
 end
 
 set("n", "<leader>rr", function()
   vim.cmd("checktime")
-  restart_buffer_lsp()
-  vim.notify("Reloaded + LSP restarted", vim.log.levels.INFO)
+  if restart_buffer_lsp() then
+    vim.notify("Reloaded + LSP restarted", vim.log.levels.INFO)
+  end
 end, { desc = "Reload files + restart LSP (after Agent)" })
 set("n", "<leader>lr", restart_buffer_lsp, { desc = "Restart LSP" })
 

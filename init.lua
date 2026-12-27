@@ -4,6 +4,9 @@ require("config.options")
 -- 2. Load phím tắt
 require("config.keymap")
 
+-- 2.5. Multicursor kiểu Ctrl+D (VSCode): <C-n> / <M-n> / <Esc>
+require("config.multicursor").setup()
+
 -- 3. Load lsp keymaps & diagnostics
 require("config.lsp")
 

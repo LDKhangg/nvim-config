@@ -23,8 +23,9 @@ return {
       pinned = { button = "", filename = true },
     },
     sidebar_filetypes = {
-      ["neo-tree"] = { event = "BufWipeout", text = "neo-tree", align = "left" },
-      undotree = { text = "undotree", align = "center" },
+      -- phần chừa trên cột snacks explorer (cửa sổ khung của sidebar): nhãn có icon, căn giữa
+      snacks_layout_box = { event = "BufHidden", text = "󰙅  Explorer", align = "center" },
+      undotree = { text = "󰕌  Undo", align = "center" },
     },
     letters = "asdfjkl;ghnmxcvbziowerutyqpASDFJKLGHNMXCVBZIOWERUTYQP",
   },

@@ -15,10 +15,11 @@ return {
           "lua_ls",
           "pyright",
           "ts_ls",
+          "taplo",
         },
       })
 
-      local playground_root = vim.fs.normalize(vim.fn.expand("~/Dev/go-playground"))
+      local playground_root = vim.fs.normalize(vim.fn.expand("~/Dev/go/go-playground"))
 
       vim.lsp.config("gopls", {
         before_init = function(_, config)
@@ -75,9 +76,39 @@ return {
             },
             cargo = {
               allTargets = true,
+              -- Dùng target/rust-analyzer riêng: không tranh khóa target/ với cargo build/run/test
+              -- chạy ngoài terminal (đứng chờ "Blocking waiting for file lock") và không làm
+              -- build của nhau bị biên dịch lại. Lần đầu build lại từ đầu, tốn thêm dung lượng đĩa.
+              targetDir = true,
             },
             procMacro = {
               enable = true,
+            },
+            inlayHints = {
+              -- Chỉ giữ kiểu suy luận (typeHints, bật mặc định) cho gọn
+              parameterHints = { enable = false },
+              chainingHints = { enable = false },
+            },
+            -- Codelens (N implementations | N references) đặt trên cả item, tức trên #[derive]/doc comment,
+            -- thay vì chen giữa attribute và dòng `pub struct` (mặc định "above_name")
+            lens = {
+              location = "above_whole_item",
+            },
+          },
+        },
+      })
+
+      -- TOML: taplo 0.10 không đọc được catalog mới của SchemaStore,
+      -- nên tắt catalog và gán schema Cargo.toml trực tiếp
+      vim.lsp.config("taplo", {
+        settings = {
+          evenBetterToml = {
+            schema = {
+              enabled = true,
+              catalogs = {},
+              associations = {
+                [".*/Cargo\\.toml$"] = "https://json.schemastore.org/cargo.json",
+              },
             },
           },
         },
@@ -89,6 +120,7 @@ return {
         "pyright",
         "ts_ls",
         "rust_analyzer",
+        "taplo",
       })
     end,
   },

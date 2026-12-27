@@ -70,7 +70,7 @@ return {
         -- Single keys inside the dashboard; the global <leader> maps still work too.
         keys = {
           { icon = " ", key = "n", desc = "New file", action = ":ene | startinsert" },
-          { icon = " ", key = "e", desc = "File explorer", action = ":Neotree toggle" },
+          { icon = " ", key = "e", desc = "File explorer", action = function() Snacks.explorer() end },
           { icon = "󰱼 ", key = "f", desc = "Find file", action = ":Telescope find_files" },
           { icon = "󰈞 ", key = "g", desc = "Find text", action = ":Telescope live_grep" },
           { icon = " ", key = "r", desc = "Recent files", action = ":Telescope oldfiles" },
@@ -95,10 +95,25 @@ return {
       style = "compact",
     },
     terminal = { enabled = true },
+    -- File explorer dạng sidebar (thay neo-tree). Mở tự động khi `nvim <thư mục>`.
+    explorer = { replace_netrw = true },
+    picker = {
+      sources = {
+        explorer = {
+          hidden = true, -- hiện dotfile (như neo-tree cũ)
+          ignored = true, -- hiện cả file bị .gitignore; bấm I để ẩn/hiện
+          exclude = { ".DS_Store", "thumbs.db", ".git" },
+          layout = { layout = { width = 34 } },
+          -- `.` / <BS> chỉ đổi root của explorer, KHÔNG đổi cwd của nvim.
+          -- Riêng <c-c> mới chạy `tcd` (đổi cwd tab) — chỉ bấm khi thật sự muốn.
+        },
+      },
+    },
     indent = {
       indent = { char = "│" },
       scope = { enabled = true, underline = true },
-      chunk = { enabled = true },
+      -- Tắt khung mũi tên ┌─ └─> bao quanh block (rườm rà); scope đã có vạch dọc tô màu
+      chunk = { enabled = false },
       animate = {
         enabled = true,
         style = "out",
@@ -111,7 +126,6 @@ return {
           snacks_terminal = true,
           snacks_notif = true,
           snacks_notif_history = true,
-          ["neo-tree"] = true,
           NvimTree = true,
           Trouble = true,
           lazy = true,
@@ -126,12 +140,37 @@ return {
   },
   config = function(_, opts)
     require("snacks").setup(opts)
-    -- Terminal winbar color (catppuccin mocha lavender). Re-applied after a
+    -- Terminal winbar color (kanagawa wave crystalBlue). Re-applied after a
     -- colorscheme change, which clears custom highlights.
     local function set_hl()
-      vim.api.nvim_set_hl(0, "SnacksTermWinbar", { bg = "#b4befe", fg = "#1e2030", bold = true })
+      vim.api.nvim_set_hl(0, "SnacksTermWinbar", { bg = "#7e9cd8", fg = "#16161d", bold = true })
+      -- Explorer mặc định dùng nền NormalFloat (đậm); cho trong suốt như code (kanagawa transparent).
+      vim.api.nvim_set_hl(0, "SnacksPicker", { link = "Normal" })
+      vim.api.nvim_set_hl(0, "SnacksPickerBorder", { link = "WinSeparator" })
+      vim.api.nvim_set_hl(0, "SnacksPickerBoxBorder", { link = "WinSeparator" })
     end
     set_hl()
     vim.api.nvim_create_autocmd("ColorScheme", { callback = set_hl })
+
+    -- :q cửa sổ code cuối cùng thì đóng luôn explorer (như close_if_last_window của neo-tree),
+    -- không để nvim còn lại mỗi sidebar.
+    -- (QuitPre không dùng được: đóng picker trong đó làm :q bị huỷ, nên kiểm tra sau khi cửa sổ đã đóng.)
+    vim.api.nvim_create_autocmd("WinClosed", {
+      callback = function()
+        vim.schedule(function()
+          if #Snacks.picker.get({ source = "explorer" }) == 0 then
+            return
+          end
+          for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+            local ft = vim.bo[vim.api.nvim_win_get_buf(win)].filetype
+            if vim.api.nvim_win_get_config(win).relative == "" and not ft:match("^snacks_") then
+              return -- còn cửa sổ code, không làm gì
+            end
+          end
+          -- chỉ còn explorer: nhiều tab thì đóng tab này, không thì thoát (file chưa lưu vẫn báo lỗi như :qa)
+          vim.cmd(#vim.api.nvim_list_tabpages() > 1 and "tabclose" or "qa")
+        end)
+      end,
+    })
   end,
 }
