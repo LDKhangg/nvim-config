@@ -52,7 +52,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if client and client:supports_method("textDocument/inlayHint") then
       -- riêng Rust bật sẵn: cần thấy kiểu trả về / kiểu suy luận
-      vim.lsp.inlay_hint.enable(client.name == "rust_analyzer", { bufnr = ev.buf })
+      vim.lsp.inlay_hint.enable(client.name == "rust-analyzer", { bufnr = ev.buf })
     end
     keymap.set("n", "<leader>lh", function()
       vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = 0 }), { bufnr = 0 })

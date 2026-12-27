@@ -65,38 +65,7 @@ return {
         },
       })
 
-      -- Rust Analyzer + Clippy
-      -- Dùng rust-analyzer từ rustup, không cài trùng qua Mason
-      vim.lsp.config("rust_analyzer", {
-        cmd = { "rust-analyzer" },
-        settings = {
-          ["rust-analyzer"] = {
-            check = {
-              command = "clippy",
-            },
-            cargo = {
-              allTargets = true,
-              -- Dùng target/rust-analyzer riêng: không tranh khóa target/ với cargo build/run/test
-              -- chạy ngoài terminal (đứng chờ "Blocking waiting for file lock") và không làm
-              -- build của nhau bị biên dịch lại. Lần đầu build lại từ đầu, tốn thêm dung lượng đĩa.
-              targetDir = true,
-            },
-            procMacro = {
-              enable = true,
-            },
-            inlayHints = {
-              -- Chỉ giữ kiểu suy luận (typeHints, bật mặc định) cho gọn
-              parameterHints = { enable = false },
-              chainingHints = { enable = false },
-            },
-            -- Codelens (N implementations | N references) đặt trên cả item, tức trên #[derive]/doc comment,
-            -- thay vì chen giữa attribute và dòng `pub struct` (mặc định "above_name")
-            lens = {
-              location = "above_whole_item",
-            },
-          },
-        },
-      })
+      -- Rust: rust-analyzer do rustaceanvim lo (lua/plugins/rustaceanvim.lua)
 
       -- TOML: taplo 0.10 không đọc được catalog mới của SchemaStore,
       -- nên tắt catalog và gán schema Cargo.toml trực tiếp
@@ -119,7 +88,6 @@ return {
         "lua_ls",
         "pyright",
         "ts_ls",
-        "rust_analyzer",
         "taplo",
       })
     end,

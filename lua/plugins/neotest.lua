@@ -6,8 +6,9 @@ return {
       "nvim-neotest/nvim-nio",
       "nvim-treesitter/nvim-treesitter",
       "nvim-neotest/neotest-go",
+      "mrcjkb/rustaceanvim",
     },
-    ft = "go",
+    ft = { "go", "rust" },
     config = function()
       require("neotest").setup({
         adapters = {
@@ -15,6 +16,7 @@ return {
             -- -tags=exercise: khớp test panel cũ (config/test.lua), vô hại với app thường
             args = { "-count=1", "-tags=exercise" },
           }),
+          require("rustaceanvim.neotest"),
         },
         summary = {
           enabled = true,

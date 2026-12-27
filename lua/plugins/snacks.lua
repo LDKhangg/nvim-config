@@ -109,34 +109,8 @@ return {
         },
       },
     },
-    indent = {
-      indent = { char = "│" },
-      scope = { enabled = true, underline = true },
-      -- Tắt khung mũi tên ┌─ └─> bao quanh block (rườm rà); scope đã có vạch dọc tô màu
-      chunk = { enabled = false },
-      animate = {
-        enabled = true,
-        style = "out",
-        duration = { step = 20, total = 300 },
-      },
-      filter = function(buf)
-        local exclude = {
-          help = true,
-          snacks_dashboard = true,
-          snacks_terminal = true,
-          snacks_notif = true,
-          snacks_notif_history = true,
-          NvimTree = true,
-          Trouble = true,
-          lazy = true,
-          mason = true,
-        }
-        if exclude[vim.bo[buf].filetype] then
-          return false
-        end
-        return vim.g.snacks_indent ~= false and vim.b[buf].snacks_indent ~= false and vim.bo[buf].buftype == ""
-      end,
-    },
+    -- Không vẽ vạch thụt lề / vạch khối; ngoặc cặp do matchparen có sẵn của nvim tô sáng
+    indent = { enabled = false },
   },
   config = function(_, opts)
     require("snacks").setup(opts)

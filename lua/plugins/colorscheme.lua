@@ -33,6 +33,8 @@ return {
             PmenuSel = { fg = "NONE", bg = theme.ui.bg_p2 },
             PmenuSbar = { bg = theme.ui.bg_m1 },
             PmenuThumb = { bg = theme.ui.bg_p2 },
+            -- ngoặc cặp: tô cả ô nền cho dễ thấy (mặc định chỉ đổi chữ sang cam, trùng màu với Some/Ok)
+            MatchParen = { fg = "#16161d", bg = "#ff9e3b", bold = true },
           }
         end,
       })
